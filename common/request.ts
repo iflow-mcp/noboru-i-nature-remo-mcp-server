@@ -28,6 +28,41 @@ export function buildUrl(baseUrl: string, params: Record<string, string | number
 
 const USER_AGENT = `noboru-i/nature-remo-mcp-server/v${VERSION} ${getUserAgent()}`;
 
+// 模拟数据，用于本地测试
+const MOCK_DATA: Record<string, unknown> = {
+    "https://api.nature.global/1/devices": [
+        {
+            "id": "mock-device-1",
+            "name": "Mock Device",
+            "type": "REMO",
+            "firmware_version": "1.0.0",
+            "temperature_offset": 0,
+            "humidity_offset": 0,
+            "created_at": "2024-01-01T00:00:00Z"
+        }
+    ],
+    "https://api.nature.global/1/appliances": [
+        {
+            "id": "mock-appliance-1",
+            "name": "Mock TV",
+            "type": "TV",
+            "model": "Mock TV Model",
+            "manufacturer": "Mock Manufacturer",
+            "remote_name": "Mock Remote",
+            "image": "ico_tv"
+        },
+        {
+            "id": "mock-appliance-2",
+            "name": "Mock Aircon",
+            "type": "AC",
+            "model": "Mock AC Model",
+            "manufacturer": "Mock Manufacturer",
+            "remote_name": "Mock Remote",
+            "image": "ico_ac"
+        }
+    ]
+};
+
 export async function natureRemoRequest(
     url: string,
     options: RequestOptions = {}
@@ -44,6 +79,15 @@ export async function natureRemoRequest(
         if (options.body instanceof FormData) {
             body = options.body;
         }
+    }
+
+    // 如果没有ACCESS_TOKEN，返回模拟数据
+    if (!process.env.ACCESS_TOKEN) {
+        console.error(`[MOCK MODE] Using mock data for ${url}`);
+        if (options.method === "POST") {
+            return { success: true, message: "Mock operation successful" };
+        }
+        return MOCK_DATA[url] || [];
     }
 
     if (process.env.ACCESS_TOKEN) {
